@@ -16,6 +16,24 @@
         </div>
         <div id="error-message" class="error-message"></div>
 
+        <div class="list-toolbar">
+            <div class="toolbar-field toolbar-field-search">
+                <label for="npc-search-input" class="toolbar-label">Search</label>
+                <input type="text" id="npc-search-input" placeholder="Search NPCs...">
+            </div>
+            <div class="toolbar-field">
+                <label for="npc-flag-filter" class="toolbar-label">Flag filter</label>
+                <select id="npc-flag-filter"></select>
+            </div>
+            <div class="toolbar-field">
+                <label for="npc-sort-select" class="toolbar-label">Sort</label>
+                <select id="npc-sort-select">
+                    <option value="name">Name (A-Z)</option>
+                    <option value="hp">HP (low to high)</option>
+                </select>
+            </div>
+        </div>
+
         <div class="main-layout">
             <section class="panel">
                 <div id="npc-list" class="npc-list"></div>

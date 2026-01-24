@@ -49,6 +49,15 @@ const addNpcBtn = document.getElementById('add-npc-btn');
 const errorMessage = document.getElementById('error-message');
 const npcList = document.getElementById('npc-list');
 const npcDetail = document.getElementById('npc-detail');
+const npcSearchInput = document.getElementById('npc-search-input');
+const npcFlagFilter = document.getElementById('npc-flag-filter');
+const npcSortSelect = document.getElementById('npc-sort-select');
+
+const listFilters = {
+    search: '',
+    flag: 'all',
+    sort: 'name'
+};
 
 // Storage functions
 function getSeedNpcs() {
@@ -117,11 +126,98 @@ function addNpc(name) {
     return true;
 }
 
+function getAllFlagNames() {
+    const names = new Set();
+    npcs.forEach(npc => {
+        Object.keys(npc.flags || {}).forEach(key => {
+            if (key.trim()) {
+                names.add(key);
+            }
+        });
+    });
+    return Array.from(names);
+}
+
+function updateFlagFilterOptions() {
+    if (!npcFlagFilter) {
+        return false;
+    }
+    const names = getAllFlagNames().sort((a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: 'base' })
+    );
+    const currentValue = npcFlagFilter.value || listFilters.flag;
+    const previousValue = listFilters.flag;
+    npcFlagFilter.innerHTML = '';
+
+    const allOption = document.createElement('option');
+    allOption.value = 'all';
+    allOption.textContent = 'All flags';
+    npcFlagFilter.appendChild(allOption);
+
+    names.forEach(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        npcFlagFilter.appendChild(option);
+    });
+
+    if (names.includes(currentValue)) {
+        npcFlagFilter.value = currentValue;
+    } else {
+        npcFlagFilter.value = 'all';
+    }
+    listFilters.flag = npcFlagFilter.value;
+    return previousValue !== listFilters.flag;
+}
+
+function getVisibleNpcs() {
+    const orderMap = new Map(npcs.map((npc, index) => [npc.id, index]));
+    let list = [...npcs];
+    const query = listFilters.search.trim().toLowerCase();
+    if (query) {
+        list = list.filter(npc =>
+            (npc.name || '').toLowerCase().includes(query)
+        );
+    }
+    if (listFilters.flag && listFilters.flag !== 'all') {
+        list = list.filter(npc => npc.flags && npc.flags[listFilters.flag]);
+    }
+
+    return list.sort((a, b) => {
+        if (listFilters.sort === 'hp') {
+            const aHp = Number.isFinite(a.health) ? a.health : Number.POSITIVE_INFINITY;
+            const bHp = Number.isFinite(b.health) ? b.health : Number.POSITIVE_INFINITY;
+            if (aHp !== bHp) {
+                return aHp - bHp;
+            }
+        } else {
+            const aName = (a.name || '').toLowerCase();
+            const bName = (b.name || '').toLowerCase();
+            if (aName < bName) {
+                return -1;
+            }
+            if (aName > bName) {
+                return 1;
+            }
+        }
+        return (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0);
+    });
+}
+
 // UI functions
 function renderList() {
     npcList.innerHTML = '';
 
-    npcs.forEach(npc => {
+    const visibleNpcs = getVisibleNpcs();
+    if (visibleNpcs.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'npc-list-empty';
+        empty.textContent = 'No NPCs match your filters.';
+        npcList.appendChild(empty);
+        return;
+    }
+
+    visibleNpcs.forEach(npc => {
         const card = document.createElement('div');
         card.className = 'npc-card';
         if (npc.id === selectedNpcId) {
@@ -509,6 +605,21 @@ function handleNumericInput(event) {
     }
 }
 
+function handleSearchInput(event) {
+    listFilters.search = event.target.value;
+    renderList();
+}
+
+function handleFlagFilterChange(event) {
+    listFilters.flag = event.target.value;
+    renderList();
+}
+
+function handleSortChange(event) {
+    listFilters.sort = event.target.value;
+    renderList();
+}
+
 function showStatError(msg) {
     const errorEl = document.getElementById('stat-error');
     if (errorEl) {
@@ -632,6 +743,9 @@ function handleAddFlag() {
     npc.flags[key] = false;
     saveNpcs();
     keyInput.value = '';
+    if (updateFlagFilterOptions()) {
+        renderList();
+    }
     renderDetails();
 }
 
@@ -651,6 +765,9 @@ function handleToggleFlag(event) {
 
     npc.flags[key] = event.target.checked;
     saveNpcs();
+    if (listFilters.flag === key) {
+        renderList();
+    }
 }
 
 function handleRemoveFlag(event) {
@@ -669,17 +786,24 @@ function handleRemoveFlag(event) {
 
     delete npc.flags[key];
     saveNpcs();
+    if (updateFlagFilterOptions()) {
+        renderList();
+    }
     renderDetails();
 }
 
 // Init
 function init() {
     loadNpcs();
+    updateFlagFilterOptions();
     renderList();
     renderDetails();
 
     addNpcBtn.addEventListener('click', handleAddClick);
     npcNameInput.addEventListener('keypress', handleKeypress);
+    npcSearchInput.addEventListener('input', handleSearchInput);
+    npcFlagFilter.addEventListener('change', handleFlagFilterChange);
+    npcSortSelect.addEventListener('change', handleSortChange);
 }
 
 init();

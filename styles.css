@@ -65,6 +65,51 @@ h1 {
     margin-bottom: 10px;
 }
 
+.list-toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.toolbar-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 160px;
+}
+
+.toolbar-field-search {
+    flex: 1;
+    min-width: 220px;
+}
+
+.toolbar-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9ea0c7;
+}
+
+#npc-search-input,
+#npc-flag-filter,
+#npc-sort-select {
+    padding: 7px 10px;
+    font-size: 13px;
+    border: 1px solid #3c3c5c;
+    border-radius: 6px;
+    background-color: #1f1f33;
+    color: #eee;
+}
+
+#npc-search-input:focus,
+#npc-flag-filter:focus,
+#npc-sort-select:focus {
+    outline: none;
+    border-color: #6c63ff;
+}
+
 .main-layout {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -82,6 +127,15 @@ h1 {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 8px;
+}
+
+.npc-list-empty {
+    font-size: 13px;
+    color: #9fa1c7;
+    padding: 12px;
+    border: 1px dashed #3f3f63;
+    border-radius: 6px;
+    background-color: #1f1f33;
 }
 
 .npc-card {
