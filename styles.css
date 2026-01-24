@@ -158,8 +158,30 @@ h1 {
 
 .npc-card h2 {
     font-size: 14px;
-    margin-bottom: 4px;
+    margin-bottom: 0;
     color: #fff;
+}
+
+.npc-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.npc-card-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    border: 1px solid #6c63ff;
+    border-radius: 999px;
+    background-color: transparent;
+    color: #c7c3ff;
+    cursor: pointer;
+}
+
+.npc-card-btn:hover {
+    background-color: rgba(108, 99, 255, 0.12);
 }
 
 .npc-card .npc-details {
@@ -194,6 +216,31 @@ h1 {
     font-size: 18px;
     font-weight: 600;
     color: #fff;
+}
+
+.npc-detail-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.npc-detail-title-row .npc-detail-title {
+    flex: 1;
+}
+
+.npc-detail-action {
+    padding: 6px 10px;
+    font-size: 12px;
+    border: 1px solid #6c63ff;
+    border-radius: 6px;
+    background-color: transparent;
+    color: #c7c3ff;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.npc-detail-action:hover {
+    background-color: rgba(108, 99, 255, 0.12);
 }
 
 .npc-detail-label {

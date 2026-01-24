@@ -110,6 +110,41 @@ function createNpc(name) {
     };
 }
 
+function duplicateNpcData(npc) {
+    const duplicateName = getDuplicateName(npc.name);
+    return {
+        ...npc,
+        id: crypto.randomUUID(),
+        name: duplicateName,
+        stats: npc.stats && typeof npc.stats === 'object' ? { ...npc.stats } : {},
+        flags: npc.flags && typeof npc.flags === 'object' ? { ...npc.flags } : {}
+    };
+}
+
+function getDuplicateName(name) {
+    const trimmed = typeof name === 'string' ? name.trim() : '';
+    const baseName = trimmed.replace(/\s*\(copy(?:\s\d+)?\)\s*$/i, '').trim() || 'NPC';
+    const escapedBase = baseName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const copyRegex = new RegExp(`^${escapedBase}\\s*\\(Copy(?:\\s(\\d+))?\\)$`, 'i');
+    let highestCopy = 0;
+
+    npcs.forEach(entry => {
+        const entryName = typeof entry.name === 'string' ? entry.name.trim() : '';
+        const match = entryName.match(copyRegex);
+        if (match) {
+            const number = Number.parseInt(match[1] || '1', 10);
+            if (Number.isFinite(number)) {
+                highestCopy = Math.max(highestCopy, number);
+            }
+        }
+    });
+
+    if (highestCopy === 0) {
+        return `${baseName} (Copy)`;
+    }
+    return `${baseName} (Copy ${highestCopy + 1})`;
+}
+
 function addNpc(name) {
     const trimmedName = name.trim();
 
@@ -124,6 +159,24 @@ function addNpc(name) {
     saveNpcs();
     renderList();
     return true;
+}
+
+function duplicateNpc(id) {
+    const npc = npcs.find(entry => entry.id === id);
+    if (!npc) {
+        return;
+    }
+    const duplicatedNpc = duplicateNpcData(npc);
+    npcs.push(duplicatedNpc);
+    saveNpcs();
+    selectNpc(duplicatedNpc.id);
+    requestAnimationFrame(() => {
+        const nameInput = document.getElementById('npc-detail-name');
+        if (nameInput) {
+            nameInput.focus();
+            nameInput.select();
+        }
+    });
 }
 
 function getAllFlagNames() {
@@ -231,7 +284,15 @@ function renderList() {
         const healthText = Number.isFinite(npc.health) ? npc.health : 'Unknown';
 
         card.innerHTML = `
-            <h2>${escapeHtml(npc.name)}</h2>
+            <div class="npc-card-header">
+                <h2>${escapeHtml(npc.name)}</h2>
+                <button
+                    type="button"
+                    class="npc-card-btn"
+                    data-id="${npc.id}"
+                    aria-label="Duplicate ${escapeHtml(npc.name)}"
+                >Duplicate</button>
+            </div>
             <div class="npc-details">
                 <span>Status: ${escapeHtml(statusText)}</span>
                 <span>HP: ${healthText}</span>
@@ -249,6 +310,19 @@ function renderList() {
                 selectNpc(npc.id);
             }
         });
+
+        const duplicateBtn = card.querySelector('.npc-card-btn');
+        if (duplicateBtn) {
+            duplicateBtn.addEventListener('click', event => {
+                event.stopPropagation();
+                duplicateNpc(npc.id);
+            });
+            duplicateBtn.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.stopPropagation();
+                }
+            });
+        }
 
         npcList.appendChild(card);
     });
@@ -275,13 +349,18 @@ function renderDetails() {
     npcDetail.innerHTML = `
         <div class="npc-detail-header">
             <p class="npc-detail-label">NPC</p>
-            <input
-                id="npc-detail-name"
-                class="npc-detail-input npc-detail-title"
-                type="text"
-                value="${escapeHtml(npc.name)}"
-                data-field="name"
-            >
+            <div class="npc-detail-title-row">
+                <input
+                    id="npc-detail-name"
+                    class="npc-detail-input npc-detail-title"
+                    type="text"
+                    value="${escapeHtml(npc.name)}"
+                    data-field="name"
+                >
+                <button type="button" id="npc-duplicate-btn" class="npc-detail-action">
+                    Duplicate
+                </button>
+            </div>
         </div>
         <div class="npc-detail-grid">
             <div class="npc-detail-field">
@@ -415,6 +494,15 @@ function renderDetails() {
     npcDetail.querySelectorAll('.flag-btn-remove').forEach(btn => {
         btn.addEventListener('click', handleRemoveFlag);
     });
+
+    const duplicateBtn = document.getElementById('npc-duplicate-btn');
+    if (duplicateBtn) {
+        duplicateBtn.addEventListener('click', () => {
+            if (selectedNpcId) {
+                duplicateNpc(selectedNpcId);
+            }
+        });
+    }
 }
 
 function selectNpc(id) {
