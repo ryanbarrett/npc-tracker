@@ -198,6 +198,102 @@ h1 {
     word-break: break-word;
 }
 
+/* Stats table */
+.stats-header {
+    margin-bottom: 6px;
+}
+
+.stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+}
+
+.stats-table td {
+    padding: 4px 0;
+    vertical-align: middle;
+}
+
+.stats-empty-row td {
+    color: #666;
+    font-style: italic;
+    padding: 8px 0;
+}
+
+.stat-key-cell {
+    width: 35%;
+    color: #9ea0c7;
+    font-size: 12px;
+}
+
+.stat-value-cell {
+    width: 45%;
+}
+
+.stat-action-cell {
+    width: 20%;
+    text-align: right;
+}
+
+.stat-input {
+    width: 100%;
+    padding: 5px 8px;
+    font-size: 13px;
+    border: 1px solid #3c3c5c;
+    border-radius: 4px;
+    background-color: #1f1f33;
+    color: #eee;
+}
+
+.stat-input:focus {
+    outline: none;
+    border-color: #6c63ff;
+}
+
+.stats-add-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.stats-add-row .stat-input {
+    flex: 1;
+}
+
+.stat-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.stat-btn-add {
+    background-color: #6c63ff;
+    color: #fff;
+}
+
+.stat-btn-add:hover {
+    background-color: #5a52d5;
+}
+
+.stat-btn-remove {
+    background-color: transparent;
+    color: #ff6b6b;
+    border: 1px solid #ff6b6b;
+}
+
+.stat-btn-remove:hover {
+    background-color: rgba(255, 107, 107, 0.1);
+}
+
+.stat-error {
+    color: #ff6b6b;
+    font-size: 12px;
+    min-height: 16px;
+    margin-top: 4px;
+}
+
 @media (max-width: 900px) {
     .main-layout {
         grid-template-columns: 1fr;

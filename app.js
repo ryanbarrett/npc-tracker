@@ -90,7 +90,8 @@ function createNpc(name) {
         wounds: 0,
         location: '',
         notes: '',
-        description: ''
+        description: '',
+        stats: {}
     };
 }
 
@@ -216,6 +217,22 @@ function renderDetails() {
             </div>
         </div>
         <div class="npc-detail-section">
+            <div class="stats-header">
+                <label class="npc-detail-label">Stats</label>
+            </div>
+            <table class="stats-table">
+                <tbody id="stats-tbody">
+                    ${renderStatsRows(npc.stats)}
+                </tbody>
+            </table>
+            <div class="stats-add-row">
+                <input type="text" id="stat-new-key" class="stat-input" placeholder="Key">
+                <input type="text" id="stat-new-value" class="stat-input" placeholder="Value">
+                <button type="button" id="stat-add-btn" class="stat-btn stat-btn-add">Add</button>
+            </div>
+            <div id="stat-error" class="stat-error"></div>
+        </div>
+        <div class="npc-detail-section">
             <label class="npc-detail-label" for="npc-detail-description">Description</label>
             <textarea
                 id="npc-detail-description"
@@ -242,6 +259,20 @@ function renderDetails() {
             input.addEventListener('input', handleTextInput);
         }
     });
+
+    // Stats event listeners
+    const addBtn = document.getElementById('stat-add-btn');
+    if (addBtn) {
+        addBtn.addEventListener('click', handleAddStat);
+    }
+
+    npcDetail.querySelectorAll('.stat-value-input').forEach(input => {
+        input.addEventListener('input', handleStatValueChange);
+    });
+
+    npcDetail.querySelectorAll('.stat-btn-remove').forEach(btn => {
+        btn.addEventListener('click', handleRemoveStat);
+    });
 }
 
 function selectNpc(id) {
@@ -262,6 +293,24 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+function renderStatsRows(stats) {
+    const entries = Object.entries(stats);
+    if (entries.length === 0) {
+        return '<tr class="stats-empty-row"><td colspan="3">No stats yet</td></tr>';
+    }
+    return entries.map(([key, value]) => `
+        <tr data-stat-key="${escapeHtml(key)}">
+            <td class="stat-key-cell">${escapeHtml(key)}</td>
+            <td class="stat-value-cell">
+                <input type="text" class="stat-input stat-value-input" value="${escapeHtml(value)}" data-key="${escapeHtml(key)}">
+            </td>
+            <td class="stat-action-cell">
+                <button type="button" class="stat-btn stat-btn-remove" data-key="${escapeHtml(key)}">Remove</button>
+            </td>
+        </tr>
+    `).join('');
 }
 
 function parseStoredNumber(value, fallback) {
@@ -295,7 +344,8 @@ function normalizeNpc(npc) {
         wounds: parseStoredNumber(npc.wounds, 0),
         location: npc.location ?? '',
         notes: npc.notes ?? '',
-        description: npc.description ?? ''
+        description: npc.description ?? '',
+        stats: npc.stats && typeof npc.stats === 'object' ? npc.stats : {}
     };
 
     return normalized;
@@ -352,6 +402,89 @@ function handleNumericInput(event) {
     if (field === 'health') {
         renderList();
     }
+}
+
+function showStatError(msg) {
+    const errorEl = document.getElementById('stat-error');
+    if (errorEl) {
+        errorEl.textContent = msg;
+    }
+}
+
+function clearStatError() {
+    const errorEl = document.getElementById('stat-error');
+    if (errorEl) {
+        errorEl.textContent = '';
+    }
+}
+
+function handleAddStat() {
+    if (!selectedNpcId) {
+        return;
+    }
+    const npc = npcs.find(entry => entry.id === selectedNpcId);
+    if (!npc) {
+        return;
+    }
+
+    const keyInput = document.getElementById('stat-new-key');
+    const valueInput = document.getElementById('stat-new-value');
+    const key = keyInput.value.trim();
+    const value = valueInput.value;
+
+    if (!key) {
+        showStatError('Key is required');
+        return;
+    }
+
+    if (npc.stats.hasOwnProperty(key)) {
+        showStatError('Key already exists');
+        return;
+    }
+
+    clearStatError();
+    npc.stats[key] = value;
+    saveNpcs();
+    keyInput.value = '';
+    valueInput.value = '';
+    renderDetails();
+}
+
+function handleStatValueChange(event) {
+    if (!selectedNpcId) {
+        return;
+    }
+    const npc = npcs.find(entry => entry.id === selectedNpcId);
+    if (!npc) {
+        return;
+    }
+
+    const key = event.target.dataset.key;
+    if (!key || !npc.stats.hasOwnProperty(key)) {
+        return;
+    }
+
+    npc.stats[key] = event.target.value;
+    saveNpcs();
+}
+
+function handleRemoveStat(event) {
+    if (!selectedNpcId) {
+        return;
+    }
+    const npc = npcs.find(entry => entry.id === selectedNpcId);
+    if (!npc) {
+        return;
+    }
+
+    const key = event.target.dataset.key;
+    if (!key || !npc.stats.hasOwnProperty(key)) {
+        return;
+    }
+
+    delete npc.stats[key];
+    saveNpcs();
+    renderDetails();
 }
 
 // Init
