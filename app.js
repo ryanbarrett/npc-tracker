@@ -7,24 +7,30 @@ const SEED_NPCS = [
         name: 'Grimwald the Merchant',
         status: 'alive',
         health: 100,
+        wounds: 0,
         location: 'Market Square',
-        notes: ''
+        notes: '',
+        description: ''
     },
     {
         id: crypto.randomUUID(),
         name: 'Elena Brightwood',
         status: 'alive',
         health: 100,
+        wounds: 0,
         location: 'Temple District',
-        notes: ''
+        notes: '',
+        description: ''
     },
     {
         id: crypto.randomUUID(),
         name: 'Rognar',
         status: 'alive',
         health: 80,
+        wounds: 0,
         location: 'Docks',
-        notes: ''
+        notes: '',
+        description: ''
     }
 ];
 
@@ -43,7 +49,8 @@ const npcDetail = document.getElementById('npc-detail');
 function loadNpcs() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-        npcs = JSON.parse(stored);
+        npcs = JSON.parse(stored).map(normalizeNpc);
+        saveNpcs();
     } else {
         npcs = SEED_NPCS;
         saveNpcs();
@@ -61,8 +68,10 @@ function createNpc(name) {
         name: name,
         status: 'alive',
         health: 100,
+        wounds: 0,
         location: '',
-        notes: ''
+        notes: '',
+        description: ''
     };
 }
 
@@ -137,33 +146,83 @@ function renderDetails() {
 
     const locationText = npc.location ? npc.location : 'Unknown';
     const statusText = npc.status ? npc.status : 'Unknown';
-    const notesText = npc.notes ? npc.notes : 'No notes yet.';
-    const healthText = Number.isFinite(npc.health) ? npc.health : 'Unknown';
+    const healthValue = Number.isFinite(npc.health) ? npc.health : '';
+    const woundsValue = Number.isFinite(npc.wounds) ? npc.wounds : '';
+    const notesValue = npc.notes ?? '';
+    const descriptionValue = npc.description ?? '';
 
     npcDetail.innerHTML = `
         <div class="npc-detail-header">
             <p class="npc-detail-label">NPC</p>
-            <h2>${escapeHtml(npc.name)}</h2>
+            <input
+                id="npc-detail-name"
+                class="npc-detail-input npc-detail-title"
+                type="text"
+                value="${escapeHtml(npc.name)}"
+                data-field="name"
+            >
         </div>
         <div class="npc-detail-grid">
+            <div class="npc-detail-field">
+                <label class="npc-detail-label" for="npc-detail-hp">HP</label>
+                <input
+                    id="npc-detail-hp"
+                    class="npc-detail-input"
+                    type="number"
+                    step="1"
+                    inputmode="numeric"
+                    value="${healthValue}"
+                    data-field="health"
+                >
+            </div>
+            <div class="npc-detail-field">
+                <label class="npc-detail-label" for="npc-detail-wounds">Wounds</label>
+                <input
+                    id="npc-detail-wounds"
+                    class="npc-detail-input"
+                    type="number"
+                    step="1"
+                    inputmode="numeric"
+                    value="${woundsValue}"
+                    data-field="wounds"
+                >
+            </div>
             <div>
                 <p class="npc-detail-label">Status</p>
                 <p>${escapeHtml(statusText)}</p>
-            </div>
-            <div>
-                <p class="npc-detail-label">Health</p>
-                <p>${healthText}</p>
             </div>
             <div>
                 <p class="npc-detail-label">Location</p>
                 <p>${escapeHtml(locationText)}</p>
             </div>
         </div>
-        <div class="npc-detail-notes">
-            <p class="npc-detail-label">Notes</p>
-            <p>${escapeHtml(notesText)}</p>
+        <div class="npc-detail-section">
+            <label class="npc-detail-label" for="npc-detail-description">Description</label>
+            <textarea
+                id="npc-detail-description"
+                class="npc-detail-textarea"
+                rows="3"
+                data-field="description"
+            >${escapeHtml(descriptionValue)}</textarea>
+        </div>
+        <div class="npc-detail-section">
+            <label class="npc-detail-label" for="npc-detail-notes">Notes</label>
+            <textarea
+                id="npc-detail-notes"
+                class="npc-detail-textarea"
+                rows="4"
+                data-field="notes"
+            >${escapeHtml(notesValue)}</textarea>
         </div>
     `;
+
+    npcDetail.querySelectorAll('[data-field]').forEach(input => {
+        if (input.tagName === 'INPUT' && input.type === 'number') {
+            input.addEventListener('input', handleNumericInput);
+        } else {
+            input.addEventListener('input', handleTextInput);
+        }
+    });
 }
 
 function selectNpc(id) {
@@ -186,6 +245,52 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+function parseStoredNumber(value, fallback) {
+    if (value === undefined || value === null) {
+        return fallback;
+    }
+    if (typeof value === 'number' && Number.isFinite(value)) {
+        return value;
+    }
+    if (typeof value === 'string' && value.trim() === '') {
+        return null;
+    }
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+}
+
+function parseInputNumber(value) {
+    if (value === undefined || value === null || value === '') {
+        return null;
+    }
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+}
+
+function normalizeNpc(npc) {
+    const normalized = {
+        id: npc.id ?? crypto.randomUUID(),
+        name: npc.name ?? 'Unknown',
+        status: npc.status ?? 'alive',
+        health: parseStoredNumber(npc.health, 100),
+        wounds: parseStoredNumber(npc.wounds, 0),
+        location: npc.location ?? '',
+        notes: npc.notes ?? '',
+        description: npc.description ?? ''
+    };
+
+    return normalized;
+}
+
+function updateNpcField(id, field, value) {
+    const npc = npcs.find(entry => entry.id === id);
+    if (!npc) {
+        return;
+    }
+    npc[field] = value;
+    saveNpcs();
+}
+
 // Event handlers
 function handleAddClick() {
     const name = npcNameInput.value;
@@ -198,6 +303,35 @@ function handleAddClick() {
 function handleKeypress(event) {
     if (event.key === 'Enter') {
         handleAddClick();
+    }
+}
+
+function handleTextInput(event) {
+    if (!selectedNpcId) {
+        return;
+    }
+    const field = event.target.dataset.field;
+    if (!field) {
+        return;
+    }
+    updateNpcField(selectedNpcId, field, event.target.value);
+    if (field === 'name') {
+        renderList();
+    }
+}
+
+function handleNumericInput(event) {
+    if (!selectedNpcId) {
+        return;
+    }
+    const field = event.target.dataset.field;
+    if (!field) {
+        return;
+    }
+    const parsed = parseInputNumber(event.target.value);
+    updateNpcField(selectedNpcId, field, parsed);
+    if (field === 'health') {
+        renderList();
     }
 }
 
