@@ -91,7 +91,8 @@ function createNpc(name) {
         location: '',
         notes: '',
         description: '',
-        stats: {}
+        stats: {},
+        flags: {}
     };
 }
 
@@ -233,6 +234,21 @@ function renderDetails() {
             <div id="stat-error" class="stat-error"></div>
         </div>
         <div class="npc-detail-section">
+            <div class="flags-header">
+                <label class="npc-detail-label">Flags</label>
+            </div>
+            <table class="flags-table">
+                <tbody id="flags-tbody">
+                    ${renderFlagsRows(npc.flags)}
+                </tbody>
+            </table>
+            <div class="flags-add-row">
+                <input type="text" id="flag-new-key" class="flag-input" placeholder="Flag name">
+                <button type="button" id="flag-add-btn" class="flag-btn flag-btn-add">Add</button>
+            </div>
+            <div id="flag-error" class="flag-error"></div>
+        </div>
+        <div class="npc-detail-section">
             <label class="npc-detail-label" for="npc-detail-description">Description</label>
             <textarea
                 id="npc-detail-description"
@@ -272,6 +288,20 @@ function renderDetails() {
 
     npcDetail.querySelectorAll('.stat-btn-remove').forEach(btn => {
         btn.addEventListener('click', handleRemoveStat);
+    });
+
+    // Flags event listeners
+    const addFlagBtn = document.getElementById('flag-add-btn');
+    if (addFlagBtn) {
+        addFlagBtn.addEventListener('click', handleAddFlag);
+    }
+
+    npcDetail.querySelectorAll('.flag-checkbox').forEach(input => {
+        input.addEventListener('change', handleToggleFlag);
+    });
+
+    npcDetail.querySelectorAll('.flag-btn-remove').forEach(btn => {
+        btn.addEventListener('click', handleRemoveFlag);
     });
 }
 
@@ -313,6 +343,26 @@ function renderStatsRows(stats) {
     `).join('');
 }
 
+function renderFlagsRows(flags) {
+    const entries = Object.entries(flags);
+    if (entries.length === 0) {
+        return '<tr class="flags-empty-row"><td colspan="2">No flags yet</td></tr>';
+    }
+    return entries.map(([key, value]) => `
+        <tr data-flag-key="${escapeHtml(key)}">
+            <td class="flag-toggle-cell">
+                <label class="flag-toggle">
+                    <input type="checkbox" class="flag-checkbox" data-key="${escapeHtml(key)}" ${value ? 'checked' : ''}>
+                    <span>${escapeHtml(key)}</span>
+                </label>
+            </td>
+            <td class="flag-action-cell">
+                <button type="button" class="flag-btn flag-btn-remove" data-key="${escapeHtml(key)}">Remove</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
 function parseStoredNumber(value, fallback) {
     if (value === undefined || value === null) {
         return fallback;
@@ -345,9 +395,23 @@ function normalizeNpc(npc) {
         location: npc.location ?? '',
         notes: npc.notes ?? '',
         description: npc.description ?? '',
-        stats: npc.stats && typeof npc.stats === 'object' ? npc.stats : {}
+        stats: npc.stats && typeof npc.stats === 'object' ? npc.stats : {},
+        flags: normalizeFlags(npc.flags)
     };
 
+    return normalized;
+}
+
+function normalizeFlags(flags) {
+    if (!flags || typeof flags !== 'object') {
+        return {};
+    }
+    const normalized = {};
+    Object.entries(flags).forEach(([key, value]) => {
+        if (typeof key === 'string' && key.trim() !== '') {
+            normalized[key] = Boolean(value);
+        }
+    });
     return normalized;
 }
 
@@ -483,6 +547,86 @@ function handleRemoveStat(event) {
     }
 
     delete npc.stats[key];
+    saveNpcs();
+    renderDetails();
+}
+
+function showFlagError(msg) {
+    const errorEl = document.getElementById('flag-error');
+    if (errorEl) {
+        errorEl.textContent = msg;
+    }
+}
+
+function clearFlagError() {
+    const errorEl = document.getElementById('flag-error');
+    if (errorEl) {
+        errorEl.textContent = '';
+    }
+}
+
+function handleAddFlag() {
+    if (!selectedNpcId) {
+        return;
+    }
+    const npc = npcs.find(entry => entry.id === selectedNpcId);
+    if (!npc) {
+        return;
+    }
+
+    const keyInput = document.getElementById('flag-new-key');
+    const key = keyInput.value.trim();
+
+    if (!key) {
+        showFlagError('Flag name is required');
+        return;
+    }
+
+    if (npc.flags.hasOwnProperty(key)) {
+        showFlagError('Flag already exists');
+        return;
+    }
+
+    clearFlagError();
+    npc.flags[key] = false;
+    saveNpcs();
+    keyInput.value = '';
+    renderDetails();
+}
+
+function handleToggleFlag(event) {
+    if (!selectedNpcId) {
+        return;
+    }
+    const npc = npcs.find(entry => entry.id === selectedNpcId);
+    if (!npc) {
+        return;
+    }
+
+    const key = event.target.dataset.key;
+    if (!key || !npc.flags.hasOwnProperty(key)) {
+        return;
+    }
+
+    npc.flags[key] = event.target.checked;
+    saveNpcs();
+}
+
+function handleRemoveFlag(event) {
+    if (!selectedNpcId) {
+        return;
+    }
+    const npc = npcs.find(entry => entry.id === selectedNpcId);
+    if (!npc) {
+        return;
+    }
+
+    const key = event.target.dataset.key;
+    if (!key || !npc.flags.hasOwnProperty(key)) {
+        return;
+    }
+
+    delete npc.flags[key];
     saveNpcs();
     renderDetails();
 }
