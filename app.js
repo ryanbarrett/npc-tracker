@@ -286,12 +286,6 @@ function renderList() {
         card.innerHTML = `
             <div class="npc-card-header">
                 <h2>${escapeHtml(npc.name)}</h2>
-                <button
-                    type="button"
-                    class="npc-card-btn"
-                    data-id="${npc.id}"
-                    aria-label="Duplicate ${escapeHtml(npc.name)}"
-                >Duplicate</button>
             </div>
             <div class="npc-details">
                 <span>Status: ${escapeHtml(statusText)}</span>
@@ -310,19 +304,6 @@ function renderList() {
                 selectNpc(npc.id);
             }
         });
-
-        const duplicateBtn = card.querySelector('.npc-card-btn');
-        if (duplicateBtn) {
-            duplicateBtn.addEventListener('click', event => {
-                event.stopPropagation();
-                duplicateNpc(npc.id);
-            });
-            duplicateBtn.addEventListener('keydown', event => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.stopPropagation();
-                }
-            });
-        }
 
         npcList.appendChild(card);
     });
