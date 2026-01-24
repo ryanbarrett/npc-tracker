@@ -65,6 +65,19 @@ h1 {
     margin-bottom: 10px;
 }
 
+.main-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 12px;
+}
+
+.panel {
+    background-color: #22223b;
+    border: 1px solid #3c3c5c;
+    border-radius: 8px;
+    padding: 10px;
+}
+
 .npc-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -76,6 +89,17 @@ h1 {
     border: 1px solid #444;
     border-radius: 6px;
     padding: 8px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.npc-card:hover {
+    border-color: #6c63ff;
+}
+
+.npc-card.selected {
+    border-color: #6c63ff;
+    box-shadow: 0 0 0 1px rgba(108, 99, 255, 0.5);
 }
 
 .npc-card h2 {
@@ -91,4 +115,53 @@ h1 {
 
 .npc-card .npc-details span {
     margin-right: 8px;
+}
+
+.npc-detail {
+    min-height: 220px;
+}
+
+.npc-detail-placeholder {
+    font-size: 13px;
+    color: #9fa1c7;
+    padding: 12px;
+    border: 1px dashed #3f3f63;
+    border-radius: 6px;
+    background-color: #1f1f33;
+}
+
+.npc-detail-header h2 {
+    margin-bottom: 6px;
+    font-size: 18px;
+}
+
+.npc-detail-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9ea0c7;
+    margin-bottom: 4px;
+}
+
+.npc-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.npc-detail-notes {
+    font-size: 13px;
+}
+
+.npc-detail-notes p:last-child {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+@media (max-width: 900px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
 }
