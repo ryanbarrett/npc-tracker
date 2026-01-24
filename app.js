@@ -46,19 +46,38 @@ const npcList = document.getElementById('npc-list');
 const npcDetail = document.getElementById('npc-detail');
 
 // Storage functions
+function getSeedNpcs() {
+    return SEED_NPCS.map(npc => ({ ...npc }));
+}
+
 function loadNpcs() {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-        npcs = JSON.parse(stored).map(normalizeNpc);
+    if (!stored) {
+        npcs = getSeedNpcs();
         saveNpcs();
-    } else {
-        npcs = SEED_NPCS;
+        return;
+    }
+
+    try {
+        const parsed = JSON.parse(stored);
+        if (!Array.isArray(parsed)) {
+            throw new Error('Stored NPCs are not an array');
+        }
+        npcs = parsed.map(normalizeNpc);
         saveNpcs();
+    } catch (err) {
+        npcs = getSeedNpcs();
+        saveNpcs();
+        showError('Stored NPC data was corrupted and has been reset.');
     }
 }
 
 function saveNpcs() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(npcs));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(npcs));
+    } catch (err) {
+        showError('Storage quota exceeded. Changes may not be saved.');
+    }
 }
 
 // NPC functions
