@@ -1,5 +1,10 @@
 // Constants
 const STORAGE_KEY = 'npcs';
+const STATUS_OPTIONS = [
+    { value: 'alive', label: 'Alive' },
+    { value: 'unconscious', label: 'Unconscious' },
+    { value: 'dead', label: 'Dead' }
+];
 
 const SEED_NPCS = [
     {
@@ -126,7 +131,7 @@ function renderList() {
         card.tabIndex = 0;
 
         const locationText = npc.location ? npc.location : 'Unknown';
-        const statusText = npc.status ? npc.status : 'Unknown';
+        const statusText = npc.status ? formatStatus(npc.status) : 'Unknown';
         const healthText = Number.isFinite(npc.health) ? npc.health : 'Unknown';
 
         card.innerHTML = `
@@ -165,8 +170,7 @@ function renderDetails() {
         return;
     }
 
-    const locationText = npc.location ? npc.location : 'Unknown';
-    const statusText = npc.status ? npc.status : 'Unknown';
+    const locationValue = npc.location ?? '';
     const healthValue = Number.isFinite(npc.health) ? npc.health : '';
     const woundsValue = Number.isFinite(npc.wounds) ? npc.wounds : '';
     const notesValue = npc.notes ?? '';
@@ -209,12 +213,24 @@ function renderDetails() {
                 >
             </div>
             <div>
-                <p class="npc-detail-label">Status</p>
-                <p>${escapeHtml(statusText)}</p>
+                <label class="npc-detail-label" for="npc-detail-status">Status</label>
+                <select
+                    id="npc-detail-status"
+                    class="npc-detail-input"
+                    data-field="status"
+                >
+                    ${renderStatusOptions(npc.status)}
+                </select>
             </div>
             <div>
-                <p class="npc-detail-label">Location</p>
-                <p>${escapeHtml(locationText)}</p>
+                <label class="npc-detail-label" for="npc-detail-location">Location</label>
+                <input
+                    id="npc-detail-location"
+                    class="npc-detail-input"
+                    type="text"
+                    value="${escapeHtml(locationValue)}"
+                    data-field="location"
+                >
             </div>
         </div>
         <div class="npc-detail-section">
@@ -325,6 +341,31 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+function normalizeStatus(status) {
+    if (typeof status !== 'string') {
+        return 'alive';
+    }
+    const normalized = status.toLowerCase();
+    return STATUS_OPTIONS.some(option => option.value === normalized)
+        ? normalized
+        : 'alive';
+}
+
+function formatStatus(status) {
+    const normalized = normalizeStatus(status);
+    const match = STATUS_OPTIONS.find(option => option.value === normalized);
+    return match ? match.label : 'Unknown';
+}
+
+function renderStatusOptions(status) {
+    const normalized = normalizeStatus(status);
+    return STATUS_OPTIONS.map(option => `
+        <option value="${option.value}" ${option.value === normalized ? 'selected' : ''}>
+            ${option.label}
+        </option>
+    `).join('');
+}
+
 function renderStatsRows(stats) {
     const entries = Object.entries(stats);
     if (entries.length === 0) {
@@ -389,7 +430,7 @@ function normalizeNpc(npc) {
     const normalized = {
         id: npc.id ?? crypto.randomUUID(),
         name: npc.name ?? 'Unknown',
-        status: npc.status ?? 'alive',
+        status: normalizeStatus(npc.status),
         health: parseStoredNumber(npc.health, 100),
         wounds: parseStoredNumber(npc.wounds, 0),
         location: npc.location ?? '',
