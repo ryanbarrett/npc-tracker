@@ -179,6 +179,27 @@ function duplicateNpc(id) {
     });
 }
 
+function deleteNpc(id) {
+    const index = npcs.findIndex(entry => entry.id === id);
+    if (index < 0) {
+        return false;
+    }
+
+    npcs.splice(index, 1);
+    saveNpcs();
+
+    // Keep UI state sane: select next available NPC (or none).
+    if (selectedNpcId === id) {
+        const nextNpc = npcs[index] || npcs[index - 1] || null;
+        selectedNpcId = nextNpc ? nextNpc.id : null;
+    }
+
+    updateFlagFilterOptions();
+    renderList();
+    renderDetails();
+    return true;
+}
+
 function getAllFlagNames() {
     const names = new Set();
     npcs.forEach(npc => {
@@ -341,6 +362,9 @@ function renderDetails() {
                 <button type="button" id="npc-duplicate-btn" class="npc-detail-action">
                     Duplicate
                 </button>
+                <button type="button" id="npc-delete-btn" class="npc-detail-action npc-detail-action--danger">
+                    Delete
+                </button>
             </div>
         </div>
         <div class="npc-detail-grid">
@@ -482,6 +506,25 @@ function renderDetails() {
             if (selectedNpcId) {
                 duplicateNpc(selectedNpcId);
             }
+        });
+    }
+
+    const deleteBtn = document.getElementById('npc-delete-btn');
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', () => {
+            const npcToDelete = npcs.find(entry => entry.id === selectedNpcId);
+            if (!npcToDelete) {
+                return;
+            }
+
+            const confirmed = window.confirm(
+                `Delete NPC "${npcToDelete.name}"?\n\nThis cannot be undone.`
+            );
+            if (!confirmed) {
+                return;
+            }
+
+            deleteNpc(npcToDelete.id);
         });
     }
 }

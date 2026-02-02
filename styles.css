@@ -243,6 +243,15 @@ h1 {
     background-color: rgba(108, 99, 255, 0.12);
 }
 
+.npc-detail-action--danger {
+    border-color: #ff6b6b;
+    color: #ffb3b3;
+}
+
+.npc-detail-action--danger:hover {
+    background-color: rgba(255, 107, 107, 0.12);
+}
+
 .npc-detail-label {
     font-size: 11px;
     text-transform: uppercase;
