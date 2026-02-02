@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPC Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>NPC Tracker</h1>
+
+        <div class="add-npc-form">
+            <input type="text" id="npc-name-input" placeholder="Enter NPC name...">
+            <button id="add-npc-btn">Add NPC</button>
+        </div>
+        <div id="error-message" class="error-message"></div>
+
+        <div class="list-toolbar">
+            <div class="toolbar-field toolbar-field-search">
+                <label for="npc-search-input" class="toolbar-label">Search</label>
+                <input type="text" id="npc-search-input" placeholder="Search NPCs...">
+            </div>
+            <div class="toolbar-field">
+                <label for="npc-flag-filter" class="toolbar-label">Flag filter</label>
+                <select id="npc-flag-filter"></select>
+            </div>
+            <div class="toolbar-field">
+                <label for="npc-sort-select" class="toolbar-label">Sort</label>
+                <select id="npc-sort-select">
+                    <option value="name">Name (A-Z)</option>
+                    <option value="hp">HP (low to high)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <section class="panel">
+                <div id="npc-list" class="npc-list"></div>
+            </section>
+            <section id="npc-detail" class="npc-detail panel" aria-live="polite"></section>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
